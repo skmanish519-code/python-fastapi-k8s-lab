@@ -135,4 +135,8 @@ kubectl auth can-i delete pods -n dev --as=system:serviceaccount:dev:python-sa  
 
 Sai Manish Kodumuru — Infrastructure & DevOps Lead (Azure, AKS, Terraform, CI/CD)
 [LinkedIn](https://linkedin.com/in/sai-manish-kodumuru-0a7156141) · [GitHub](https://github.com/skmanish519-code)
-'n## LangGraph Lab'n- langgraph_lab.py: state, nodes, conditoinal routing concept'n- langgraph_real.py: real LangGraph StateGraph alert routing, lab practice
+
+## LangGraph Lab
+
+- `langgraph_lab.py`: state, nodes, conditional routing concept
+- `langgraph_real.py`: real LangGraph StateGraph alert routing, lab practice
