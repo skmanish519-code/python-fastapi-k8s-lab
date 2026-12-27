@@ -140,3 +140,19 @@ Sai Manish Kodumuru — Infrastructure & DevOps Lead (Azure, AKS, Terraform, CI/
 
 - `langgraph_lab.py`: state, nodes, conditional routing concept
 - `langgraph_real.py`: real LangGraph StateGraph alert routing, lab practice
+
+## LLM, RAG and Vector Search Labs (Dec 2026)
+
+Hands-on lab practice, not production:
+
+- `langgraph_llm.py`: mock LLM node in a LangGraph flow (summarize → decide)
+- `langgraph_nvidia.py`: real NVIDIA LLM node (Nemotron) summarizing an AKS alert, API key from environment variable only
+- `rag_lab.py`: keyword runbook retrieval + LLM answer grounded in the retrieved runbook
+- `embed_lab.py`: local embeddings (`all-MiniLM-L6-v2`) + cosine similarity to pick the closest runbook by meaning, then LLM answer
+- `chroma_lab.py`: Chroma vector database storing runbook embeddings and querying by meaning
+- `rag_api.py`: FastAPI `/ask` endpoint — Chroma retrieves context, NVIDIA LLM answers using only that context
+- `Dockerfile.rag`: container image for the RAG API (FastAPI, Chroma, OpenAI client)
+
+The RAG API was also deployed to a local kind Kubernetes cluster: image loaded with `kind load`, API key injected from a Kubernetes Secret, `imagePullPolicy: Never` for the local image, tested via port-forward.
+
+Interview summary: chunk runbooks → embeddings in a vector DB → retrieve top context → LLM grounded answer, served as a FastAPI endpoint, containerised and deployed to Kubernetes.
