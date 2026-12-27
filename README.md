@@ -156,3 +156,17 @@ Hands-on lab practice, not production:
 The RAG API was also deployed to a local kind Kubernetes cluster: image loaded with `kind load`, API key injected from a Kubernetes Secret, `imagePullPolicy: Never` for the local image, tested via port-forward.
 
 Interview summary: chunk runbooks → embeddings in a vector DB → retrieve top context → LLM grounded answer, served as a FastAPI endpoint, containerised and deployed to Kubernetes.
+
+### RAG Architecture
+
+```mermaid
+flowchart LR
+    Q[User question] --> API[FastAPI /ask]
+    API --> EMB[Embeddings<br/>all-MiniLM-L6-v2]
+    EMB --> CHROMA[(Chroma<br/>vector DB)]
+    CHROMA --> CTX[Top runbook context]
+    CTX --> LLM[NVIDIA Nemotron LLM]
+    LLM --> ANS[Grounded answer]
+    API -. Docker .-> DOCKER[rag-api container]
+    DOCKER -. kind .-> K8S[Kubernetes pod<br/>Secret: API key]
+```
