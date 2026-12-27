@@ -38,7 +38,7 @@ Client ──► Kubernetes Service (port 8000)
 | `GET /health` | Health check used by readiness/liveness probes | `{"status": "OK"}` |
 | `GET /predict?text=hello` | Inference-style endpoint (input → transformed output) | `{"input": "hello", "output": "HELLO"}` |
 
-`health.py` is a small standalone script that checks an external URL and prints its HTTP status code (200 = up), similar to a monitoring probe.
+`app/health.py` is a small standalone script that checks an external URL and prints its HTTP status code (200 = up), similar to a monitoring probe.
 
 ## Run locally (without Docker)
 
@@ -46,7 +46,7 @@ Client ──► Kubernetes Service (port 8000)
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-uvicorn main:app --reload
+uvicorn app.main:app --reload
 ```
 
 Then open:
@@ -70,7 +70,7 @@ kind load image-archive python-lab.tar --name helm-lab
 kubectl config use-context kind-helm-lab
 
 # Deploy (3 replicas, probes, resource requests/limits)
-kubectl apply -f deployment.yaml
+kubectl apply -f k8s/deployment.yaml
 kubectl expose deployment python-lab --port=8000 --target-port=8000
 
 # Verify
@@ -116,10 +116,10 @@ kubectl auth can-i delete pods -n dev --as=system:serviceaccount:dev:python-sa  
 
 | File | Purpose |
 |---|---|
-| `main.py` | FastAPI application (`/health`, `/predict`) |
-| `health.py` | Standalone HTTP health-check script |
+| `app/main.py` | FastAPI application (`/health`, `/predict`) |
+| `app/health.py` | Standalone HTTP health-check script |
 | `Dockerfile` | Container image definition (python:3.12-slim) |
-| `deployment.yaml` | Kubernetes Deployment with probes and resource limits |
+| `k8s/deployment.yaml` | Kubernetes Deployment with probes and resource limits |
 | `requirements.txt` | Python dependencies |
 | `.gitignore` | Excludes `.venv/`, `__pycache__/`, and image tar files |
 
@@ -138,19 +138,19 @@ Sai Manish Kodumuru — Infrastructure & DevOps Lead (Azure, AKS, Terraform, CI/
 
 ## LangGraph Lab
 
-- `langgraph_lab.py`: state, nodes, conditional routing concept
-- `langgraph_real.py`: real LangGraph StateGraph alert routing, lab practice
+- `langgraph/langgraph_lab.py`: state, nodes, conditional routing concept
+- `langgraph/langgraph_real.py`: real LangGraph StateGraph alert routing, lab practice
 
 ## LLM, RAG and Vector Search Labs (Dec 2026)
 
 Hands-on lab practice, not production:
 
-- `langgraph_llm.py`: mock LLM node in a LangGraph flow (summarize → decide)
-- `langgraph_nvidia.py`: real NVIDIA LLM node (Nemotron) summarizing an AKS alert, API key from environment variable only
-- `rag_lab.py`: keyword runbook retrieval + LLM answer grounded in the retrieved runbook
-- `embed_lab.py`: local embeddings (`all-MiniLM-L6-v2`) + cosine similarity to pick the closest runbook by meaning, then LLM answer
-- `chroma_lab.py`: Chroma vector database storing runbook embeddings and querying by meaning
-- `rag_api.py`: FastAPI `/ask` endpoint — Chroma retrieves context, NVIDIA LLM answers using only that context
+- `langgraph/langgraph_llm.py`: mock LLM node in a LangGraph flow (summarize → decide)
+- `langgraph/langgraph_nvidia.py`: real NVIDIA LLM node (Nemotron) summarizing an AKS alert, API key from environment variable only
+- `rag/rag_lab.py`: keyword runbook retrieval + LLM answer grounded in the retrieved runbook
+- `rag/embed_lab.py`: local embeddings (`all-MiniLM-L6-v2`) + cosine similarity to pick the closest runbook by meaning, then LLM answer
+- `rag/chroma_lab.py`: Chroma vector database storing runbook embeddings and querying by meaning
+- `rag/rag_api.py`: FastAPI `/ask` endpoint — Chroma retrieves context, NVIDIA LLM answers using only that context
 - `Dockerfile.rag`: container image for the RAG API (FastAPI, Chroma, OpenAI client)
 
 The RAG API was also deployed to a local kind Kubernetes cluster: image loaded with `kind load`, API key injected from a Kubernetes Secret, `imagePullPolicy: Never` for the local image, tested via port-forward.
